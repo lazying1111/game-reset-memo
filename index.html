@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#edf0e9">
+  <meta name="theme-color" content="#f4f2eb">
   <title>遊戲刷新備忘錄</title>
   <meta name="description" content="記錄每款遊戲的每日刷新時間與待辦事項。">
   <link rel="stylesheet" href="./style.css">
@@ -11,16 +11,22 @@
 </head>
 <body>
   <header class="top wrap">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true">↻</span> 每日存檔</a>
+    <a class="brand" href="./">每日存檔<span class="mark" aria-hidden="true"></span></a>
+    <nav class="main-nav" aria-label="頁面導覽">
+      <a href="#countdown-title">刷新倒數</a>
+      <a href="#list-title">遊戲清單</a>
+      <a href="#version-title">版本倒數</a>
+    </nav>
     <p id="storage-status" class="status" role="status">正在載入備忘錄</p>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="title">
-      <div>
-        <p class="zone">◷　台灣時間 · UTC+8</p>
-        <h1 id="title">遊戲刷新<br class="mobile-break">備忘錄<span>。</span></h1>
-        <p class="intro">記下每款遊戲的每日刷新時間，下次上線就知道該做什麼。</p>
+      <div class="hero-copy">
+        <p class="zone">台灣時間 · UTC+8</p>
+        <h1 id="title">遊戲刷新<br>備忘錄</h1>
+        <p class="intro">記下每日刷新時間與待辦，下次上線接著玩。</p>
       </div>
+      <img class="hero-photo" src="./assets/misty-ridges.webp" width="1440" height="900" alt="" fetchpriority="high">
       <section class="countdown-panel" aria-labelledby="countdown-title">
         <h2 id="countdown-title">遊戲刷新倒數</h2>
         <p id="countdown-empty">開啟清單並新增遊戲後，就會在這裡顯示倒數。</p>
@@ -45,8 +51,7 @@
           <img id="line-photo" alt="" width="36" height="36" referrerpolicy="no-referrer" hidden>
           <div>
             <strong id="line-name" hidden></strong>
-          <p id="line-status" role="status">正在確認 LINE 登入設定…</p>
-          <a class="privacy-link" href="./privacy.html">隱私說明</a>
+            <p id="line-status" role="status">正在確認 LINE 登入設定…</p>
           </div>
         </div>
         <button id="line-in" class="quiet outline line-button" type="button" disabled>使用 LINE 登入</button>
@@ -98,8 +103,8 @@
     <aside class="panel assistant-panel" aria-labelledby="assistant-title">
       <div class="assistant-header">
         <div>
-          <h2 id="assistant-title">AI 每日任務小幫手</h2>
-          <p>把備註分成簽到、每日任務或資源整理，按刷新順序排成清單。模型在這個瀏覽器內執行。</p>
+          <h2 id="assistant-title">AI 小助理</h2>
+          <p>整理備註中的任務，按刷新順序排好。</p>
         </div>
         <button id="make-plan" class="primary" type="button">試用範例</button>
       </div>
@@ -108,6 +113,10 @@
     </aside>
     </div>
   </main>
+  <footer class="site-footer wrap">
+    <a class="privacy-link" href="./privacy.html">隱私說明</a>
+    <a href="https://unsplash.com/photos/misty-blue-mountains-rise-above-calm-water-BiLh-YznD0I" rel="noopener noreferrer">攝影／Zhang liven</a>
+  </footer>
   <template id="countdown-template">
     <li class="countdown-row">
       <div><strong></strong><span class="refresh-time"></span></div>
