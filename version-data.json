@@ -1,23 +1,26 @@
 {
   "genshin": {
     "version": "7.2",
+    "title": "\"Hour of Ruin\" Version 7.2",
     "endsAt": null,
     "kind": null,
     "source": "https://genshin.hoyoverse.com/en/news/detail/167187",
-    "checkedAt": "2026-12-03T21:14:10.122Z"
+    "checkedAt": "2026-12-03T21:43:51.919Z"
   },
   "star-rail": {
     "version": "4.7",
+    "title": "Version 4.7 \"Now, Lay Laughter to All Stars\"",
     "endsAt": "2026-12-23T06:00:00+08:00",
     "kind": "official-end",
     "source": "https://hsr.hoyoverse.com/en-us/news/167246",
-    "checkedAt": "2026-12-03T21:14:10.122Z"
+    "checkedAt": "2026-12-03T21:43:51.919Z"
   },
   "zenless": {
     "version": "3.4",
+    "title": "Version 3.4 \"The Finality of the Day\"",
     "endsAt": "2027-01-13T06:00:00+08:00",
     "kind": "official-end",
     "source": "https://zenless.hoyoverse.com/en-us/news/167559",
-    "checkedAt": "2026-12-03T21:14:10.122Z"
+    "checkedAt": "2026-12-03T21:43:51.919Z"
   }
 }

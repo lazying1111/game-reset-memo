@@ -27,65 +27,108 @@ async function versionData() {
   return versionsRequest;
 }
 
-function showVersion(target, game, entry, showCheck) {
-  const timestamp = Date.parse(entry?.endsAt);
-  const hasDate = timestamp > Date.now();
-  const label = entry?.kind === "maintenance" ? "下版維護開始" : "版本結束";
-  const version = entry?.version && !(timestamp <= Date.now()) ? ` ${entry.version}` : "";
-  target.textContent = hasDate
-    ? `${game.name}${version} · ${label} ${taipei.format(timestamp)}（台灣時間）`
-    : `${game.name}${version} · 暫無可確認的版本結束時間`;
-  if (!entry?.source) return;
-  const source = document.createElement("a");
-  source.href = entry.source;
-  source.target = "_blank";
-  source.rel = "noopener noreferrer";
-  source.textContent = "官方公告";
-  target.append("　", source);
-  if (showCheck && Number.isFinite(Date.parse(entry.checkedAt))) {
-    const checked = document.createElement("small");
-    checked.textContent = `最近查核 ${taipei.format(Date.parse(entry.checkedAt))}（台灣時間）`;
-    target.append(checked);
+const list = document.getElementById("version-list");
+const empty = document.getElementById("version-empty");
+let generation = 0;
+let clocks = [];
+
+export function manualEndTimestamp(value) {
+  if (!/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value ?? "")) return NaN;
+  const timestamp = Date.parse(value + ":00+08:00");
+  if (!Number.isFinite(timestamp)) return NaN;
+  const normalized = new Date(timestamp + 8 * 60 * 60 * 1000).toISOString().slice(0, 16);
+  return normalized === value ? timestamp : NaN;
+}
+
+export function chooseVersion(memo, entry, now = Date.now()) {
+  const officialEnd = Date.parse(entry?.endsAt);
+  const officialCurrent = !Number.isFinite(officialEnd) || officialEnd > now;
+  const officialTitle = officialCurrent && entry?.version ? entry.title || `版本 ${entry.version}` : "";
+  const manualEnd = manualEndTimestamp(memo.manualVersion?.end);
+  if (officialTitle && officialEnd > now) {
+    return { title: officialTitle, end: officialEnd, kind: entry.kind, source: entry.source };
+  }
+  if (memo.manualVersion?.name && manualEnd > now) {
+    return { title: memo.manualVersion.name, end: manualEnd, kind: "manual" };
+  }
+  return { title: officialTitle, end: NaN, source: entry?.source };
+}
+
+function formatVersionCountdown(milliseconds) {
+  const total = Math.max(0, Math.ceil(milliseconds / 1000));
+  const days = Math.floor(total / 86400);
+  const clock = [Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60]
+    .map((value) => String(value).padStart(2, "0")).join(":");
+  return days ? `${days} 天 ${clock}` : clock;
+}
+
+export function tickVersionCountdowns(now = Date.now()) {
+  for (const { element, edit, end } of clocks) {
+    element.textContent = end <= now ? "已結束" : formatVersionCountdown(end - now);
+    if (end <= now) edit.hidden = false;
   }
 }
 
-export function attachMemoVersion(name, target) {
-  const game = gameForName(name);
-  if (!game) return;
-  target.hidden = false;
-  target.textContent = "正在查詢版本…";
-  versionData().then((data) => showVersion(target, game, data[game.id], false))
-    .catch(() => { target.textContent = "版本資料暫時無法載入"; });
-}
-
-const search = document.getElementById("version-form");
-const input = document.getElementById("version-name");
-const result = document.getElementById("version-result");
-const button = document.getElementById("version-submit");
-
-search.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const name = input.value.trim();
-  if (!name) return;
-  const game = gameForName(name);
-  if (!game) {
-    result.textContent = "這款遊戲尚未接入自動查詢。";
+function makeRow(memo, entry, editVersion, unavailable) {
+  const row = document.createElement("li");
+  row.className = "version-row";
+  const name = document.createElement("h3");
+  name.textContent = memo.name;
+  const detail = document.createElement("p");
+  const countdown = document.createElement("strong");
+  countdown.className = "version-countdown";
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.className = "quiet outline";
+  edit.textContent = "補填版本";
+  edit.setAttribute("aria-label", `補填 ${memo.name} 的版本資料`);
+  edit.addEventListener("click", () => editVersion(memo));
+  const { title, end, kind, source } = chooseVersion(memo, entry);
+  edit.hidden = Number.isFinite(end) && kind !== "manual";
+  if (Number.isFinite(end)) {
+    const label = kind === "maintenance" ? "下版維護開始" : kind === "manual" ? "手動填寫的結束時間" : "官方版本結束";
+    detail.textContent = `${title} · ${label} ${taipei.format(end)}`;
+    edit.textContent = "修改版本";
+    clocks.push({ element: countdown, edit, end });
+  } else {
+    const message = unavailable ? "暫時讀不到官方資料，請手動補填。" : "缺少可確認的版本資料，請手動補填。";
+    detail.textContent = title ? `${title} · ${message}` : message;
+  }
+  if (source?.startsWith("https://") && /^https:\/\/(genshin|hsr|zenless)\.hoyoverse\.com\//.test(source)) {
     const link = document.createElement("a");
-    link.href = "https://www.google.com/search?q=" + encodeURIComponent(`${name} 官方 版本 更新 維護公告`);
+    link.href = source;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "搜尋官方公告";
-    result.append("　", link);
-    return;
+    link.textContent = "官方公告";
+    detail.append("　", link);
   }
-  button.disabled = true;
-  result.textContent = "正在讀取官方版本資料…";
-  try {
-    const data = await versionData();
-    showVersion(result, game, data[game.id], true);
-  } catch {
-    result.textContent = "版本資料暫時無法載入，請稍後再試。";
-  } finally {
-    button.disabled = false;
-  }
-});
+  const content = document.createElement("div");
+  content.append(name, detail);
+  const actions = document.createElement("div");
+  actions.className = "version-actions";
+  actions.append(countdown, edit);
+  row.append(content, actions);
+  return row;
+}
+
+export function renderVersions(memos, editVersion, onRendered) {
+  const current = ++generation;
+  clocks = [];
+  list.replaceChildren();
+  empty.hidden = false;
+  empty.textContent = memos.length ? "正在查詢官方版本資料…" : "新增遊戲後就會出現在這裡。";
+  if (!memos.length) return;
+  const gamesByMemo = memos.map((memo) => gameForName(memo.name));
+  const request = gamesByMemo.some(Boolean) ? versionData() : Promise.resolve({});
+  const render = (data, unavailable = false) => {
+    if (current !== generation) return;
+    empty.hidden = true;
+    list.replaceChildren(...memos.map((memo, index) => {
+      const game = gamesByMemo[index];
+      return makeRow(memo, data[game?.id], editVersion, unavailable && Boolean(game));
+    }));
+    tickVersionCountdowns();
+    onRendered();
+  };
+  request.then((data) => render(data), () => render({}, true));
+}

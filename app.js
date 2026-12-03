@@ -1,12 +1,15 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { clearPlan, updatePlanButton } from "./planner.js";
-import { attachMemoVersion } from "./versions.js";
+import { manualEndTimestamp, renderVersions, tickVersionCountdowns } from "./versions.js";
 import { startLineLogin } from "./line-login.js";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("memo-form");
 const nameInput = byId("name");
 const timeInput = byId("time");
+const manualVersion = byId("manual-version");
+const manualTitle = byId("manual-title");
+const manualEnd = byId("manual-end");
 const noteInput = byId("note");
 const submit = byId("submit");
 const cancel = byId("cancel");
@@ -101,6 +104,7 @@ function setControls() {
   submit.disabled = !ready || busy || accountBusy;
   cancel.disabled = busy || accountBusy;
   for (const button of list.querySelectorAll("button")) button.disabled = submit.disabled;
+  for (const button of byId("version-list").querySelectorAll("button")) button.disabled = submit.disabled;
   for (const id of ["google-in", "google-out", "guest-in"]) byId(id).disabled = accountBusy || busy;
 }
 
@@ -112,7 +116,6 @@ function render() {
     row.querySelector("time").textContent = memo.time;
     row.querySelector("h3").textContent = memo.name;
     row.querySelector(".memo-note").textContent = memo.note;
-    attachMemoVersion(memo.name, row.querySelector(".memo-version"));
     const edit = row.querySelector(".edit");
     const remove = row.querySelector(".delete");
     edit.setAttribute("aria-label", `編輯 ${memo.name}`);
@@ -128,23 +131,28 @@ function render() {
   setControls();
   renderCountdowns();
   updatePlanButton(memos);
+  renderVersions(memos, (memo) => editMemo(memo, true), setControls);
 }
 
-function editMemo(memo) {
+function editMemo(memo, editVersion = false) {
   editingId = memo.id;
   nameInput.value = memo.name;
   timeInput.value = memo.time;
   noteInput.value = memo.note;
+  manualTitle.value = memo.manualVersion?.name ?? "";
+  manualEnd.value = memo.manualVersion?.end ?? "";
+  manualVersion.open = editVersion || Boolean(memo.manualVersion);
   byId("form-title").textContent = "編輯遊戲";
   submit.textContent = "儲存變更";
   cancel.hidden = false;
   announce("");
-  nameInput.focus();
+  (editVersion ? (manualTitle.value ? manualEnd : manualTitle) : nameInput).focus();
 }
 
 function resetForm() {
   editingId = null;
   form.reset();
+  manualVersion.open = false;
   byId("form-title").textContent = "新增遊戲";
   submit.textContent = "＋ 新增備忘錄";
   cancel.hidden = true;
@@ -170,9 +178,22 @@ form.addEventListener("submit", (event) => {
   if (!ready || busy || accountBusy) return;
   const memo = { name: nameInput.value.trim(), time: timeInput.value, note: noteInput.value.trim() };
   if (!memo.name || !validTime.test(memo.time)) {
-    announce("請輸入遊戲名稱和有效的刷新時間。");
+    announce("請輸入遊戲名稱和 24 小時制刷新時間，例如 23:00。");
     (!memo.name ? nameInput : timeInput).focus();
     return;
+  }
+  const versionName = manualTitle.value.trim();
+  const end = manualEnd.value;
+  if (versionName || end) {
+    if (!versionName || !Number.isFinite(manualEndTimestamp(end))) {
+      manualVersion.open = true;
+      const field = !versionName ? manualTitle : manualEnd;
+      field.setCustomValidity("請同時填寫版本名稱與有效的台灣時間。");
+      field.reportValidity();
+      field.setCustomValidity("");
+      return;
+    }
+    memo.manualVersion = { name: versionName, end };
   }
   const wasEditing = editingId !== null;
   const id = editingId ?? crypto.randomUUID();
@@ -303,6 +324,9 @@ async function start() {
   }
 }
 
-setInterval(updateCountdowns, 1000);
+setInterval(() => {
+  updateCountdowns();
+  tickVersionCountdowns();
+}, 1000);
 start();
 startLineLogin();

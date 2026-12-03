@@ -62,10 +62,19 @@
         <form id="memo-form">
           <label for="name">遊戲名稱</label>
           <input id="name" maxlength="60" placeholder="例如：星露谷物語" required>
-          <label for="time">每日刷新時間</label>
-          <input id="time" type="time" required>
+          <label for="time">每日刷新時間 <span>24 小時制</span></label>
+          <input id="time" type="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="例如：23:00" title="請使用 24 小時制 HH:MM" required>
           <label for="note">備註 <span>選填</span></label>
           <textarea id="note" rows="3" maxlength="200" placeholder="例如：領登入獎勵、清每日任務"></textarea>
+          <details id="manual-version">
+            <summary>手動補填版本資訊</summary>
+            <div class="manual-fields">
+              <label for="manual-title">版本名稱</label>
+              <input id="manual-title" maxlength="100" placeholder="例如：3.4 終日">
+              <label for="manual-end">版本結束日期與時間 <span>台灣時間</span></label>
+              <input id="manual-end" type="datetime-local" min="2000-01-01T00:00" max="2099-12-31T23:59">
+            </div>
+          </details>
           <div class="form-actions">
             <button id="submit" type="submit" class="primary" disabled>＋ 新增備忘錄</button>
             <button id="cancel" class="quiet" type="button" hidden>取消編輯</button>
@@ -80,17 +89,10 @@
       </section>
     </div>
     <section class="panel utility-panel" aria-labelledby="version-title">
-      <h2 id="version-title">遊戲版本查詢</h2>
-      <p class="utility-detail">支援原神、崩壞：星穹鐵道與絕區零。備忘錄中的相符遊戲也會自動顯示版本資訊。</p>
-      <form id="version-form" class="version-form">
-        <label for="version-name">要查詢的遊戲</label>
-        <div>
-          <input id="version-name" list="version-games" maxlength="60" placeholder="例如：絕區零" required>
-          <datalist id="version-games"><option value="原神"></option><option value="崩壞：星穹鐵道"></option><option value="絕區零"></option></datalist>
-          <button id="version-submit" class="primary" type="submit">查詢版本</button>
-        </div>
-      </form>
-      <p id="version-result" role="status" aria-live="polite"></p>
+      <h2 id="version-title">遊戲版本倒數</h2>
+      <p class="utility-detail">依你的清單查詢官方公告。沒有完整資料時，可以手動補填。</p>
+      <p id="version-empty" class="empty">新增遊戲後就會出現在這裡。</p>
+      <ul id="version-list"></ul>
     </section>
     </div>
     <aside class="panel assistant-panel" aria-labelledby="assistant-title">
@@ -115,7 +117,7 @@
   <template id="memo-template">
     <li class="memo">
       <time class="memo-time"></time>
-      <div class="memo-text"><h3></h3><p class="memo-note"></p><p class="memo-version" hidden></p></div>
+      <div class="memo-text"><h3></h3><p class="memo-note"></p></div>
       <div class="memo-actions"><button type="button" class="quiet edit">編輯</button><button type="button" class="quiet delete">刪除</button></div>
     </li>
   </template>

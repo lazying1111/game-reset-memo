@@ -38,7 +38,8 @@ async function refresh(game, now) {
     const version = sTitle.match(updateTitle)[1];
     const end = text.match(ends);
     return {
-      version, startsAt: readDate(text.match(starts)?.slice(1)),
+      version, title: sTitle.replace(/\s+Update(?: Details| Announcement| Maintenance Preview)?$/i, ""),
+      startsAt: readDate(text.match(starts)?.slice(1)),
       endsAt: end?.[1] === version ? readDate(end.slice(2)) : null,
       source: game.news + iInfoId,
     };
@@ -50,11 +51,13 @@ async function refresh(game, now) {
   // Prefer the current update's explicit end date. A later patch's official
   // maintenance start can establish the cutoff when no end is stated.
   const explicit = entries.find((entry) => entry.version === current.version && entry.endsAt);
+  const details = entries.find((entry) => entry.version === current.version && entry.title !== `Version ${current.version}`) ?? current;
   const next = dated.filter((entry) => entry.version !== current.version && Date.parse(entry.startsAt) > now).at(-1);
   const endsAt = explicit?.endsAt ?? next?.startsAt ?? null;
   const active = !endsAt || Date.parse(endsAt) > now;
   return {
     version: active ? current.version : null,
+    title: active ? details.title : null,
     endsAt: active ? endsAt : null,
     kind: explicit ? "official-end" : next ? "maintenance" : null,
     source: explicit?.source ?? next?.source ?? current.source,

@@ -87,13 +87,15 @@ ul { list-style: none; margin: 0; padding: 0; }
 .utility-panel { margin-top: 16px; }
 .assistant-panel { min-width: 0; position: sticky; top: 16px; }
 .assistant-shortcut { display: none; }
-.utility-detail, #version-result { color: var(--muted); line-height: 1.6; }
-#version-result:empty { display: none; }
-#version-result small { display: block; }
-.version-form > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.version-form input { width: min(100%, 360px); }
-.version-form button { padding-inline: 16px; }
-.memo-version a, #version-result a { color: #305d37; text-underline-offset: 3px; }
+.utility-detail, .version-row p { color: var(--muted); line-height: 1.6; }
+.manual-fields { display: grid; gap: 8px; padding-top: 10px; }
+#manual-version summary { cursor: pointer; padding: 8px 0; font-size: .9rem; }
+.version-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--border); padding: 12px 0; overflow-wrap: anywhere; }
+.version-row h3 { font-size: 1rem; margin: 0; }
+.version-row p { font-size: .875rem; margin: 4px 0 0; }
+.version-row a { color: #305d37; text-underline-offset: 3px; }
+.version-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.version-countdown { font-family: "Cascadia Mono", Consolas, monospace; color: #305d37; }
 .memo-note:empty { display: none; }
 .assistant-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .assistant-header button { padding-inline: 16px; }
