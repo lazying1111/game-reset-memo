@@ -1,6 +1,6 @@
 import { firebaseConfig } from "./firebase-config.js";
-import { clearPlan, updatePlanButton } from "./planner.js";
-import { manualEndTimestamp, renderVersions, tickVersionCountdowns } from "./versions.js";
+import { clearChat, updateChatMemos } from "./planner.js?v=chat";
+import { manualEndTimestamp, renderVersions, tickVersionCountdowns } from "./versions.js?v=chat";
 import { startLineLogin } from "./line-login.js";
 
 const byId = (id) => document.getElementById(id);
@@ -130,7 +130,7 @@ function render() {
   byId("count").textContent = `${memos.length} 款遊戲`;
   setControls();
   renderCountdowns();
-  updatePlanButton(memos);
+  updateChatMemos(memos);
   renderVersions(memos, (memo) => editMemo(memo, true), setControls);
 }
 
@@ -237,7 +237,7 @@ function switchStore(nextStore) {
   resetForm();
   announce("");
   render();
-  clearPlan();
+  clearChat();
   status.textContent = store ? "正在讀取資料…" : "尚未開啟清單";
   if (!store) return;
   empty.textContent = "正在讀取清單…";

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f4f2eb">
   <title>遊戲刷新備忘錄</title>
   <meta name="description" content="記錄每款遊戲的每日刷新時間與待辦事項。">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./style.css?v=chat">
+  <script type="module" src="./app.js?v=chat"></script>
 </head>
 <body>
   <header class="top wrap">
@@ -41,11 +41,6 @@
           <p id="account-info" role="status">Google 登入後，可在不同裝置開啟同一份清單。</p>
         </div>
       </div>
-      <div class="account-actions">
-        <button id="google-in" class="quiet outline" type="button" disabled>使用 Google 登入</button>
-        <button id="guest-in" class="quiet" type="button" hidden>開啟訪客清單</button>
-        <button id="google-out" class="quiet outline" type="button" hidden>登出</button>
-      </div>
       <div class="line-account">
         <div class="account-identity">
           <img id="line-photo" alt="" width="36" height="36" referrerpolicy="no-referrer" hidden>
@@ -54,13 +49,16 @@
             <p id="line-status" role="status">正在確認 LINE 登入設定…</p>
           </div>
         </div>
+      </div>
+      <div class="account-actions">
+        <button id="google-in" class="quiet outline" type="button" disabled>使用 Google 登入</button>
         <button id="line-in" class="quiet outline line-button" type="button" disabled>使用 LINE 登入</button>
+        <button id="guest-in" class="quiet outline" type="button" hidden>開啟訪客清單</button>
+        <button id="google-out" class="quiet outline" type="button" hidden>登出 Google</button>
         <button id="line-out" class="quiet outline" type="button" hidden>登出 LINE</button>
       </div>
     </section>
-    <a class="assistant-shortcut" href="#assistant-title">前往 AI 小助理</a>
     <div class="dashboard">
-    <div class="dashboard-main">
     <div class="workspace">
       <section class="panel form-panel" aria-labelledby="form-title">
         <h2 id="form-title">新增遊戲</h2>
@@ -68,7 +66,8 @@
           <label for="name">遊戲名稱</label>
           <input id="name" maxlength="60" placeholder="例如：星露谷物語" required>
           <label for="time">每日刷新時間 <span>24 小時制</span></label>
-          <input id="time" type="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="例如：23:00" title="請使用 24 小時制 HH:MM" required>
+          <input id="time" type="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="例如：23:00" aria-describedby="time-help" title="請使用 24 小時制 HH:MM" required>
+          <small id="time-help" class="field-help">00:00 到 23:59，例如晚上 11 點填 23:00。</small>
           <label for="note">備註 <span>選填</span></label>
           <textarea id="note" rows="3" maxlength="200" placeholder="例如：領登入獎勵、清每日任務"></textarea>
           <details id="manual-version">
@@ -94,25 +93,29 @@
       </section>
     </div>
     <section class="panel utility-panel" aria-labelledby="version-title">
-      <h2 id="version-title">遊戲版本倒數</h2>
+      <h2 id="version-title">版本倒數</h2>
       <p class="utility-detail">依你的清單查詢官方公告。沒有完整資料時，可以手動補填。</p>
       <p id="version-empty" class="empty">新增遊戲後就會出現在這裡。</p>
       <ul id="version-list"></ul>
     </section>
     </div>
-    <aside class="panel assistant-panel" aria-labelledby="assistant-title">
-      <div class="assistant-header">
-        <div>
-          <h2 id="assistant-title">AI 小助理</h2>
-          <p>整理備註中的任務，按刷新順序排好。</p>
-        </div>
-        <button id="make-plan" class="primary" type="button">試用範例</button>
-      </div>
-      <p id="plan-status" role="status" hidden></p>
-      <ol id="plan-items" class="plan-items"></ol>
-    </aside>
-    </div>
   </main>
+  <button id="chat-toggle" class="chat-toggle" type="button" aria-label="開啟 AI 小助理" aria-controls="assistant-chat" aria-expanded="false"><span aria-hidden="true">···</span></button>
+  <section id="assistant-chat" class="assistant-chat" aria-labelledby="assistant-title" hidden>
+    <header class="chat-header">
+      <div><h2 id="assistant-title">AI 小助理</h2><p>在瀏覽器內整理你的遊戲清單</p></div>
+      <button id="chat-close" class="quiet" type="button" aria-label="關閉聊天">×</button>
+    </header>
+    <div id="chat-log" class="chat-log" role="log" aria-label="聊天記錄" tabindex="0"></div>
+    <div class="chat-prompts">
+      <button type="button" class="quiet outline" data-question="下一次什麼時候刷新？">下一次刷新</button>
+      <button type="button" class="quiet outline" data-question="幫我整理今日任務">整理任務</button>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-question" type="text" maxlength="200" aria-label="詢問 AI 小助理" placeholder="例如：下一次什麼時候刷新？" required>
+      <button id="chat-send" class="primary" type="submit">送出</button>
+    </form>
+  </section>
   <footer class="site-footer wrap">
     <a class="privacy-link" href="./privacy.html">隱私說明</a>
     <a href="https://unsplash.com/photos/misty-blue-mountains-rise-above-calm-water-BiLh-YznD0I" rel="noopener noreferrer">攝影／Zhang liven</a>

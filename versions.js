@@ -54,6 +54,17 @@ export function chooseVersion(memo, entry, now = Date.now()) {
   return { title: officialTitle, end: NaN, source: entry?.source };
 }
 
+export async function describeVersion(memo) {
+  const game = gameForName(memo.name);
+  const data = game ? await versionData().catch(() => ({})) : {};
+  const version = chooseVersion(memo, data[game?.id]);
+  if (!Number.isFinite(version.end)) {
+    return `${memo.name}${version.title ? `（${version.title}）` : ""}目前沒有完整的結束時間。可以在「版本倒數」補填。`;
+  }
+  const label = version.kind === "maintenance" ? "下版維護開始" : "預定結束";
+  return `${memo.name} · ${version.title}\n${label}：${taipei.format(version.end)}（台灣時間）\n還有 ${formatVersionCountdown(version.end - Date.now())}`;
+}
+
 function formatVersionCountdown(milliseconds) {
   const total = Math.max(0, Math.ceil(milliseconds / 1000));
   const days = Math.floor(total / 86400);
