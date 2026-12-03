@@ -1,4 +1,6 @@
 import { firebaseConfig } from "./firebase-config.js";
+import { clearPlan, updatePlanButton } from "./planner.js";
+import { attachMemoVersion } from "./versions.js";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("memo-form");
@@ -21,6 +23,8 @@ let memos = [];
 let editingId = null;
 let busy = false;
 let ready = false;
+let stopListening;
+let accountBusy = false;
 
 function localStore() {
   let onChange;
@@ -77,9 +81,10 @@ function announce(message) {
 }
 
 function setControls() {
-  submit.disabled = !ready || busy;
-  cancel.disabled = busy;
-  for (const button of list.querySelectorAll("button")) button.disabled = !ready || busy;
+  submit.disabled = !ready || busy || accountBusy;
+  cancel.disabled = busy || accountBusy;
+  for (const button of list.querySelectorAll("button")) button.disabled = submit.disabled;
+  for (const id of ["google-in", "google-out", "guest-in"]) byId(id).disabled = accountBusy || busy;
 }
 
 function render() {
@@ -89,7 +94,8 @@ function render() {
     row.querySelector("time").dateTime = memo.time;
     row.querySelector("time").textContent = memo.time;
     row.querySelector("h3").textContent = memo.name;
-    row.querySelector("p").textContent = memo.note;
+    row.querySelector(".memo-note").textContent = memo.note;
+    attachMemoVersion(memo.name, row.querySelector(".memo-version"));
     const edit = row.querySelector(".edit");
     const remove = row.querySelector(".delete");
     edit.setAttribute("aria-label", `編輯 ${memo.name}`);
@@ -100,10 +106,11 @@ function render() {
   }
   list.replaceChildren(rows);
   empty.hidden = memos.length > 0;
-  empty.textContent = "清單還是空的。新增第一款遊戲吧！";
+  empty.textContent = store ? "清單還是空的。新增第一款遊戲吧！" : "登入 Google 或開啟訪客清單即可開始。";
   byId("count").textContent = `${memos.length} 款遊戲`;
   setControls();
   renderCountdown();
+  updatePlanButton(memos);
 }
 
 function editMemo(memo) {
@@ -143,7 +150,7 @@ async function changeMemo(action, success) {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!ready || busy) return;
+  if (!ready || busy || accountBusy) return;
   const memo = { name: nameInput.value.trim(), time: timeInput.value, note: noteInput.value.trim() };
   if (!memo.name || !validTime.test(memo.time)) {
     announce("請輸入遊戲名稱和有效的刷新時間。");
@@ -160,7 +167,7 @@ form.addEventListener("submit", (event) => {
 });
 
 function deleteMemo(memo) {
-  if (!ready || busy || !window.confirm(`要刪除「${memo.name}」的備忘錄嗎？`)) return;
+  if (!ready || busy || accountBusy || !window.confirm(`要刪除「${memo.name}」的備忘錄嗎？`)) return;
   changeMemo(() => store.remove(memo.id), () => {
     if (editingId === memo.id) resetForm();
     announce("已刪除備忘錄。");
@@ -183,24 +190,98 @@ function showStorageError(error) {
   console.error("Memo storage error", error);
 }
 
-async function start() {
-  try {
-    if (firebaseConfig) {
-      status.textContent = "正在連線至 Firebase";
-      const { connectFirebase } = await import("./firebase-store.js");
-      store = await connectFirebase(firebaseConfig);
-    } else {
-      store = localStore();
-    }
-    store.listen((records, syncing) => {
+function switchStore(nextStore) {
+  stopListening?.();
+  stopListening = undefined;
+  store = nextStore;
+  ready = false;
+  memos = [];
+  resetForm();
+  announce("");
+  render();
+  clearPlan();
+  status.textContent = store ? "正在讀取資料…" : "尚未開啟清單";
+  if (!store) return;
+  empty.textContent = "正在讀取清單…";
+  stopListening = store.listen((records, syncing) => {
+      if (store !== nextStore) return;
       status.textContent = firebaseConfig
         ? (syncing ? "Firebase 同步中" : "Firebase 已連線")
         : "本機模式 · 資料存於此瀏覽器";
       memos = records.sort((a, b) => a.time.localeCompare(b.time) || a.name.localeCompare(b.name, "zh-Hant"));
       ready = true;
       render();
-    }, showStorageError);
+    }, (error) => {
+      if (store === nextStore) showStorageError(error);
+    });
+}
+
+function showAccount(user, guest = false) {
+  byId("account-name").textContent = user?.displayName || (user ? "Google 使用者" : guest ? "訪客清單" : "尚未登入");
+  const photo = byId("account-photo");
+  photo.hidden = !user?.photoURL;
+  if (user?.photoURL) photo.src = user.photoURL;
+  else photo.removeAttribute("src");
+  byId("google-in").hidden = Boolean(user);
+  byId("google-out").hidden = !user;
+  byId("guest-in").hidden = Boolean(user) || guest;
+  byId("account-info").textContent = user
+    ? "使用同一個 Google 帳戶即可開啟這份清單。"
+    : guest ? "訪客清單保留在此瀏覽器的訪客身分；Google 帳戶有自己的清單。"
+      : "使用 Google 同步清單，或開啟此瀏覽器原有的訪客清單。";
+}
+
+async function accountAction(action) {
+  if (accountBusy || busy) return;
+  accountBusy = true;
+  setControls();
+  byId("account-info").textContent = "正在處理帳戶操作…";
+  try {
+    await action();
   } catch (error) {
+    const messages = {
+      "auth/popup-closed-by-user": "已取消登入，可以隨時再試。",
+      "auth/cancelled-popup-request": "已取消登入，可以隨時再試。",
+      "auth/popup-blocked": "彈出視窗遭封鎖。請允許彈出視窗後再試。",
+      "auth/unauthorized-domain": "這個網址尚未通過 Google 登入設定，請確認你使用的是正式網址。",
+      "auth/operation-not-allowed": "Firebase 尚未啟用這個登入方式。",
+      "auth/web-storage-unsupported": "瀏覽器目前不允許儲存登入狀態，請用 Chrome 或 Edge 開啟正式網址。",
+    };
+    byId("account-info").textContent = messages[error.code] ?? "帳戶操作失敗。請確認網路連線後再試。";
+  } finally {
+    accountBusy = false;
+    setControls();
+  }
+}
+
+async function start() {
+  try {
+    if (!firebaseConfig) {
+      byId("account-name").textContent = "本機模式";
+      byId("account-info").textContent = "備忘錄儲存在此瀏覽器。";
+      byId("google-in").hidden = true;
+      switchStore(localStore());
+      return;
+    }
+    const { connectFirebase } = await import("./firebase-store.js");
+    const account = await connectFirebase(firebaseConfig);
+    let accountVersion = 0;
+    byId("google-in").addEventListener("click", () => accountAction(() => account.signIn()));
+    byId("google-out").addEventListener("click", () => accountAction(() => account.signOut()));
+    byId("guest-in").addEventListener("click", () => accountAction(async () => {
+      const version = accountVersion;
+      const guest = await account.openGuest();
+      if (version !== accountVersion) return;
+      showAccount(null, true);
+      switchStore(guest);
+    }));
+    account.watchGoogle((user, userStore) => {
+      accountVersion++;
+      showAccount(user);
+      switchStore(userStore);
+    });
+  } catch (error) {
+    byId("account-name").textContent = "帳戶服務暫時無法使用";
     showStorageError(error);
   }
 }

@@ -1,14 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {
+  getAuth, GoogleAuthProvider, onAuthStateChanged, signInAnonymously, signInWithPopup, signOut,
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {
   collection, deleteDoc, doc, getFirestore, onSnapshot, setDoc,
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-export async function connectFirebase(config) {
-  const app = initializeApp(config);
-  const auth = getAuth(app);
-  await auth.authStateReady();
-  const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
+function memoStore(app, user) {
   const memos = collection(getFirestore(app), "users", user.uid, "memos");
 
   return {
@@ -25,6 +23,30 @@ export async function connectFirebase(config) {
     },
     remove(id) {
       return deleteDoc(doc(memos, id));
+    },
+  };
+}
+
+export async function connectFirebase(config) {
+  const guestApp = initializeApp(config);
+  const googleApp = initializeApp(config, "google-account");
+  const guestAuth = getAuth(guestApp);
+  const googleAuth = getAuth(googleApp);
+  await Promise.all([guestAuth.authStateReady(), googleAuth.authStateReady()]);
+
+  return {
+    watchGoogle: (onChange) => onAuthStateChanged(googleAuth, (user) => {
+      onChange(user, user ? memoStore(googleApp, user) : null);
+    }),
+    signIn() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      return signInWithPopup(googleAuth, provider);
+    },
+    signOut: () => signOut(googleAuth),
+    async openGuest() {
+      const user = guestAuth.currentUser ?? (await signInAnonymously(guestAuth)).user;
+      return memoStore(guestApp, user);
     },
   };
 }

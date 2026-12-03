@@ -27,6 +27,20 @@
         <p id="next-game" class="next-game">新增遊戲後顯示倒數</p>
       </div>
     </section>
+    <section class="account-bar" aria-label="帳戶">
+      <div class="account-identity">
+        <img id="account-photo" alt="" width="36" height="36" referrerpolicy="no-referrer" hidden>
+        <div>
+          <strong id="account-name">正在確認登入狀態</strong>
+          <p id="account-info" role="status">Google 登入後，可在不同裝置開啟同一份清單。</p>
+        </div>
+      </div>
+      <div class="account-actions">
+        <button id="google-in" class="quiet outline" type="button" disabled>使用 Google 登入</button>
+        <button id="guest-in" class="quiet" type="button" hidden>開啟訪客清單</button>
+        <button id="google-out" class="quiet outline" type="button" hidden>登出</button>
+      </div>
+    </section>
     <div class="workspace">
       <section class="panel form-panel" aria-labelledby="form-title">
         <h2 id="form-title">新增遊戲</h2>
@@ -50,11 +64,35 @@
         <ul id="memos"></ul>
       </section>
     </div>
+    <section class="panel utility-panel" aria-labelledby="version-title">
+      <h2 id="version-title">遊戲版本查詢</h2>
+      <p class="utility-detail">支援原神、崩壞：星穹鐵道與絕區零。備忘錄中的相符遊戲也會自動顯示版本資訊。</p>
+      <form id="version-form" class="version-form">
+        <label for="version-name">要查詢的遊戲</label>
+        <div>
+          <input id="version-name" list="version-games" maxlength="60" placeholder="例如：絕區零" required>
+          <datalist id="version-games"><option value="原神"></option><option value="崩壞：星穹鐵道"></option><option value="絕區零"></option></datalist>
+          <button id="version-submit" class="primary" type="submit">查詢版本</button>
+        </div>
+      </form>
+      <p id="version-result" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel assistant-panel" aria-labelledby="assistant-title">
+      <div class="assistant-header">
+        <div>
+          <h2 id="assistant-title">AI 每日任務小幫手</h2>
+          <p>把備註分成簽到、每日任務或資源整理，按刷新順序排成清單。模型在這個瀏覽器內執行。</p>
+        </div>
+        <button id="make-plan" class="primary" type="button">試用範例</button>
+      </div>
+      <p id="plan-status" role="status" hidden></p>
+      <ol id="plan-items" class="plan-items"></ol>
+    </section>
   </main>
   <template id="memo-template">
     <li class="memo">
       <time class="memo-time"></time>
-      <div class="memo-text"><h3></h3><p></p></div>
+      <div class="memo-text"><h3></h3><p class="memo-note"></p><p class="memo-version" hidden></p></div>
       <div class="memo-actions"><button type="button" class="quiet edit">編輯</button><button type="button" class="quiet delete">刪除</button></div>
     </li>
   </template>
