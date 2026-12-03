@@ -1,0 +1,27 @@
+name: Refresh game version dates
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: game-version-refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/refresh-versions.mjs
+      - name: Publish refreshed dates
+        run: |
+          if git diff --quiet -- version-data.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version-data.json
+          git commit -m "Refresh official game version dates"
+          git push origin HEAD:main
