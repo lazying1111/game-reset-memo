@@ -21,11 +21,11 @@
         <h1 id="title">遊戲刷新<br class="mobile-break">備忘錄<span>。</span></h1>
         <p class="intro">記下每款遊戲的每日刷新時間，下次上線就知道該做什麼。</p>
       </div>
-      <div class="next">
-        <p class="next-label">下一次刷新</p>
-        <p id="next-time" class="next-time">--:--</p>
-        <p id="next-game" class="next-game">新增遊戲後顯示倒數</p>
-      </div>
+      <section class="countdown-panel" aria-labelledby="countdown-title">
+        <h2 id="countdown-title">遊戲刷新倒數</h2>
+        <p id="countdown-empty">開啟清單並新增遊戲後，就會在這裡顯示倒數。</p>
+        <ul id="countdowns" aria-label="依刷新先後排序的遊戲倒數"></ul>
+      </section>
     </section>
     <section class="account-bar" aria-label="帳戶">
       <div class="account-identity">
@@ -40,7 +40,22 @@
         <button id="guest-in" class="quiet" type="button" hidden>開啟訪客清單</button>
         <button id="google-out" class="quiet outline" type="button" hidden>登出</button>
       </div>
+      <div class="line-account">
+        <div class="account-identity">
+          <img id="line-photo" alt="" width="36" height="36" referrerpolicy="no-referrer" hidden>
+          <div>
+            <strong id="line-name" hidden></strong>
+          <p id="line-status" role="status">正在確認 LINE 登入設定…</p>
+          <a class="privacy-link" href="./privacy.html">隱私說明</a>
+          </div>
+        </div>
+        <button id="line-in" class="quiet outline line-button" type="button" disabled>使用 LINE 登入</button>
+        <button id="line-out" class="quiet outline" type="button" hidden>登出 LINE</button>
+      </div>
     </section>
+    <a class="assistant-shortcut" href="#assistant-title">前往 AI 小助理</a>
+    <div class="dashboard">
+    <div class="dashboard-main">
     <div class="workspace">
       <section class="panel form-panel" aria-labelledby="form-title">
         <h2 id="form-title">新增遊戲</h2>
@@ -77,7 +92,8 @@
       </form>
       <p id="version-result" role="status" aria-live="polite"></p>
     </section>
-    <section class="panel assistant-panel" aria-labelledby="assistant-title">
+    </div>
+    <aside class="panel assistant-panel" aria-labelledby="assistant-title">
       <div class="assistant-header">
         <div>
           <h2 id="assistant-title">AI 每日任務小幫手</h2>
@@ -87,8 +103,15 @@
       </div>
       <p id="plan-status" role="status" hidden></p>
       <ol id="plan-items" class="plan-items"></ol>
-    </section>
+    </aside>
+    </div>
   </main>
+  <template id="countdown-template">
+    <li class="countdown-row">
+      <div><strong></strong><span class="refresh-time"></span></div>
+      <span class="countdown-value"></span>
+    </li>
+  </template>
   <template id="memo-template">
     <li class="memo">
       <time class="memo-time"></time>

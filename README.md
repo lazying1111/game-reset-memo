@@ -1,6 +1,6 @@
 # 遊戲刷新備忘錄
 
-記錄遊戲名稱、每日刷新時間與備註，並查看下一次刷新的倒數。每天以台灣時間（UTC+8）計算。Google 帳戶的清單可以跨裝置同步。
+記錄遊戲名稱、每日刷新時間與備註。頁首列出清單中每款遊戲的倒數，按最近刷新排序。每天以台灣時間（UTC+8）計算。Google 帳戶的清單可以跨裝置同步。
 
 - [開啟 GitHub Pages 網頁](https://lazying1111.github.io/game-reset-memo/)
 - [開啟這份作業的 Firebase 專案](https://console.firebase.google.com/project/game-reset-memo-lazying1111/overview)
@@ -25,7 +25,13 @@
 3. 加入「每日簽到」「打副本」「刷材料」等備註，按「產生我的任務順序」，檢查分類與刷新順序。訪客也能用「試用範例」展示此功能。
 4. 請同學用手機開啟正式網址，記錄一個順利完成的操作和一個可以改進的地方，連同網址填入課程繳交表單。
 
-AI 小幫手採用在瀏覽器執行的樸素貝氏文字模型，以範例備註訓練並分類，保持 Firebase Spark 方案。這個版本使用本機模型，與講義示範的 Gemini 雲端 AI API 架構有差異。LINE 登入屬於選做。
+AI 小幫手在桌面版固定於主內容右側，手機版可用「前往 AI 小助理」快速跳轉。它採用在瀏覽器執行的樸素貝氏文字模型，以範例備註訓練並分類，保持 Firebase Spark 方案。這個版本使用本機模型，與講義示範的 Gemini 雲端 AI API 架構有差異。
+
+## LINE 登入設定
+
+1. 在 [LINE Developers Console](https://developers.line.biz/console/) 開啟自己的 LINE Login channel，到 LIFF 頁籤新增 Web App。
+2. Endpoint URL 填寫 `https://lazying1111.github.io/game-reset-memo/`，尺寸選 Full，Scopes 勾選 `profile`。若控制台要求隱私政策網址，可填 `https://lazying1111.github.io/game-reset-memo/privacy.html`。
+3. 把公開的 LIFF ID 填到 `line-config.js` 並發布。完成後從正式網頁與 LINE 的 LIFF 網址各測一次。LINE 登入顯示名稱和頭像，Google 登入用於 Firebase 跨裝置同步。
 
 ## 遊戲版本查詢
 

@@ -1,6 +1,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { clearPlan, updatePlanButton } from "./planner.js";
 import { attachMemoVersion } from "./versions.js";
+import { startLineLogin } from "./line-login.js";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("memo-form");
@@ -25,6 +26,9 @@ let busy = false;
 let ready = false;
 let stopListening;
 let accountBusy = false;
+const countdowns = byId("countdowns");
+let countdownRows = [];
+let countdownOrder = [];
 
 function localStore() {
   let onChange;
@@ -57,22 +61,35 @@ function timeUntil(time, now) {
   return (refreshAt - elapsedToday + day) % day;
 }
 
-function renderCountdown() {
-  const now = Date.now();
-  const next = memos.reduce((closest, memo) => {
-    const remaining = timeUntil(memo.time, now);
-    return closest && closest.remaining <= remaining ? closest : { memo, remaining };
-  }, null);
-  if (!next) {
-    byId("next-time").textContent = "--:--";
-    byId("next-game").textContent = "新增遊戲後顯示倒數";
-    return;
-  }
-  const seconds = Math.ceil(next.remaining / 1000);
-  byId("next-time").textContent = [
+function formatCountdown(remaining) {
+  const seconds = Math.ceil(remaining / 1000);
+  return [
     Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60,
   ].map((part) => String(part).padStart(2, "0")).join(":");
-  byId("next-game").textContent = `${next.memo.name} · 每天 ${next.memo.time}`;
+}
+
+function updateCountdowns(now = Date.now()) {
+  const ordered = countdownRows.map((entry) => ({ entry, remaining: timeUntil(entry.time, now) }))
+    .sort((a, b) => a.remaining - b.remaining);
+  for (const { entry, remaining } of ordered) {
+    entry.value.textContent = formatCountdown(remaining);
+  }
+  if (ordered.length === countdownOrder.length && ordered.every(({ entry }, index) => entry.row === countdownOrder[index])) {
+    return;
+  }
+  countdownOrder = ordered.map(({ entry }) => entry.row);
+  countdowns.replaceChildren(...countdownOrder);
+}
+
+function renderCountdowns() {
+  countdownRows = memos.map((memo) => {
+    const row = byId("countdown-template").content.firstElementChild.cloneNode(true);
+    row.querySelector("strong").textContent = memo.name;
+    row.querySelector(".refresh-time").textContent = `每日 ${memo.time}`;
+    return { row, time: memo.time, value: row.querySelector(".countdown-value") };
+  });
+  byId("countdown-empty").hidden = memos.length > 0;
+  updateCountdowns();
 }
 
 function announce(message) {
@@ -109,7 +126,7 @@ function render() {
   empty.textContent = store ? "清單還是空的。新增第一款遊戲吧！" : "登入 Google 或開啟訪客清單即可開始。";
   byId("count").textContent = `${memos.length} 款遊戲`;
   setControls();
-  renderCountdown();
+  renderCountdowns();
   updatePlanButton(memos);
 }
 
@@ -286,5 +303,6 @@ async function start() {
   }
 }
 
-setInterval(renderCountdown, 1000);
+setInterval(updateCountdowns, 1000);
 start();
+startLineLogin();
