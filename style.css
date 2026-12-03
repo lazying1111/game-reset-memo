@@ -1,0 +1,80 @@
+:root {
+  color-scheme: light;
+  font-family: "Inter", "Microsoft JhengHei", system-ui, sans-serif;
+  color: #18262b;
+  background: #edf0e9;
+  --muted: #566563;
+  --border: #d8dfd6;
+  --mint: #b3f17c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+.top { min-height: 83px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 800; letter-spacing: .08em; }
+.mark { display: grid; place-items: center; background: #18262b; color: var(--mint); border-radius: 10px; width: 36px; height: 36px; font: 700 25px/1 system-ui; }
+.status { margin: 0; color: var(--muted); font-size: .875rem; text-align: right; }
+.hero {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr minmax(228px, 28%);
+  align-items: center;
+  gap: 30px;
+  padding: clamp(26px, 5vw, 58px);
+  min-height: 298px;
+  border-radius: 24px;
+  color: #f5f9f3;
+  background: radial-gradient(ellipse at 100% 0%, #29463b 0, transparent 70%), #15262a;
+}
+.zone { color: #bce2ae; margin: 0 0 20px; font-size: .9rem; font-weight: 650; letter-spacing: .08em; }
+h1 { margin: 0; font-size: clamp(2.2rem, 5.6vw, 4.1rem); font-weight: 850; line-height: 1.13; letter-spacing: -.065em; }
+h1 span { color: var(--mint); }
+.mobile-break { display: none; }
+.intro { color: #cedbd2; margin: 18px 0 0; line-height: 1.65; }
+.next { padding: 24px; border-radius: 16px; border: 1px solid #577062; background: #203934; }
+.next-label { color: #d1e2d5; font-size: .875rem; margin: 0; }
+.next-time { color: var(--mint); font: 650 clamp(2.1rem, 4.5vw, 3.3rem)/1.1 "Cascadia Mono", Consolas, monospace; margin: 8px 0; }
+.next-game { color: #e1ebe2; font-size: .875rem; margin: 0; overflow-wrap: anywhere; }
+.workspace { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); align-items: start; gap: 22px; margin: 24px 0 48px; }
+.panel { background: #fbfcf8; border: 1px solid var(--border); border-radius: 19px; padding: 24px; }
+h2 { font-size: 1.3rem; margin: 0; }
+form { display: grid; gap: 8px; margin-top: 16px; }
+label { font-size: .9rem; font-weight: 680; }
+label:not(:first-child) { margin-top: 7px; }
+label span { margin-left: 5px; color: var(--muted); font-weight: 450; }
+input, textarea, button { font: inherit; }
+input, textarea { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #cbd6ca; border-radius: 9px; padding: 9px 11px; color: inherit; background: #f4f6f0; }
+textarea { resize: vertical; }
+button { cursor: pointer; border-radius: 8px; min-height: 40px; }
+button:disabled { cursor: wait; opacity: .55; }
+:focus-visible { outline: 3px solid #397741; outline-offset: 3px; }
+.form-actions { display: grid; gap: 5px; margin-top: 9px; }
+.primary { background: var(--mint); color: #172c1e; border: 1px solid #a5de75; font-weight: 750; min-height: 46px; }
+.primary:hover:enabled { background: #a4e86b; }
+.quiet { border: 0; background: transparent; color: #305d37; padding: 5px 9px; font-size: .875rem; }
+.quiet:hover { background: #e9eee5; }
+.delete { color: #9b403f; }
+.list-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.count { background: #e7eee2; color: #405545; border-radius: 100px; padding: 5px 10px; font-size: .875rem; white-space: nowrap; }
+.empty { margin: 19px 0 0; border: 1px dashed #cbd6ca; border-radius: 12px; background: #f4f6f0; text-align: center; color: var(--muted); padding: 52px 14px; line-height: 1.6; }
+#feedback { color: #72512c; overflow-wrap: anywhere; }
+ul { list-style: none; margin: 0; padding: 0; }
+.memo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 13px; padding: 15px 0; border-bottom: 1px solid var(--border); }
+.memo:last-child { border: 0; padding-bottom: 0; }
+.memo-time { background: #e6f1df; border-radius: 8px; padding: 9px; font: 700 1.03rem/1.2 "Cascadia Mono", Consolas, monospace; }
+.memo-text { padding-top: 4px; overflow-wrap: anywhere; }
+.memo-text h3 { font-size: 1rem; margin: 0; }
+.memo-text p { color: var(--muted); margin: 5px 0 0; white-space: pre-wrap; font-size: .9rem; }
+.memo-actions { display: flex; }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 36px); }
+  .hero { grid-template-columns: 1fr; gap: 21px; }
+  .next { padding: 16px 20px; }
+  .workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 350px) {
+  .mobile-break { display: block; }
+  .panel { padding: 17px; }
+  .memo-actions { grid-column: 2; }
+}

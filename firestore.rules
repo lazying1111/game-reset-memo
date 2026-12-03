@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/memos/{memoId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function validMemo() {
+        let memo = request.resource.data;
+        return memo.keys().hasAll(['name', 'time', 'note'])
+          && memo.keys().hasOnly(['name', 'time', 'note'])
+          && memo.name is string && memo.name.size() > 0 && memo.name.size() <= 60
+          && memo.time is string && memo.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+          && memo.note is string && memo.note.size() <= 200;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && validMemo();
+    }
+  }
+}

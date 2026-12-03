@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf0e9">
+  <title>遊戲刷新備忘錄</title>
+  <meta name="description" content="記錄每款遊戲的每日刷新時間與待辦事項。">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">↻</span> 每日存檔</a>
+    <p id="storage-status" class="status" role="status">正在載入備忘錄</p>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="zone">◷　台灣時間 · UTC+8</p>
+        <h1 id="title">遊戲刷新<br class="mobile-break">備忘錄<span>。</span></h1>
+        <p class="intro">記下每款遊戲的每日刷新時間，下次上線就知道該做什麼。</p>
+      </div>
+      <div class="next">
+        <p class="next-label">下一次刷新</p>
+        <p id="next-time" class="next-time">--:--</p>
+        <p id="next-game" class="next-game">新增遊戲後顯示倒數</p>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <h2 id="form-title">新增遊戲</h2>
+        <form id="memo-form">
+          <label for="name">遊戲名稱</label>
+          <input id="name" maxlength="60" placeholder="例如：星露谷物語" required>
+          <label for="time">每日刷新時間</label>
+          <input id="time" type="time" required>
+          <label for="note">備註 <span>選填</span></label>
+          <textarea id="note" rows="3" maxlength="200" placeholder="例如：領登入獎勵、清每日任務"></textarea>
+          <div class="form-actions">
+            <button id="submit" type="submit" class="primary" disabled>＋ 新增備忘錄</button>
+            <button id="cancel" class="quiet" type="button" hidden>取消編輯</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel list-panel" aria-labelledby="list-title">
+        <div class="list-header"><h2 id="list-title">我的清單</h2><span id="count" class="count">0 款遊戲</span></div>
+        <p id="feedback" role="status" hidden></p>
+        <p id="empty" class="empty">正在載入備忘錄…</p>
+        <ul id="memos"></ul>
+      </section>
+    </div>
+  </main>
+  <template id="memo-template">
+    <li class="memo">
+      <time class="memo-time"></time>
+      <div class="memo-text"><h3></h3><p></p></div>
+      <div class="memo-actions"><button type="button" class="quiet edit">編輯</button><button type="button" class="quiet delete">刪除</button></div>
+    </li>
+  </template>
+</body>
+</html>
