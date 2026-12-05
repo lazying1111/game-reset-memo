@@ -5,7 +5,7 @@
     "endsAt": null,
     "kind": null,
     "source": "https://genshin.hoyoverse.com/en/news/detail/167187",
-    "checkedAt": "2026-12-04T13:28:37.665Z"
+    "checkedAt": "2026-12-05T01:06:02.168Z"
   },
   "star-rail": {
     "version": "4.7",
@@ -13,7 +13,7 @@
     "endsAt": "2026-12-23T06:00:00+08:00",
     "kind": "official-end",
     "source": "https://hsr.hoyoverse.com/en-us/news/167246",
-    "checkedAt": "2026-12-04T13:28:37.665Z"
+    "checkedAt": "2026-12-05T01:06:02.168Z"
   },
   "zenless": {
     "version": "3.4",
@@ -21,6 +21,6 @@
     "endsAt": "2027-01-13T06:00:00+08:00",
     "kind": "official-end",
     "source": "https://zenless.hoyoverse.com/en-us/news/167559",
-    "checkedAt": "2026-12-04T13:28:37.665Z"
+    "checkedAt": "2026-12-05T01:06:02.168Z"
   }
 }
