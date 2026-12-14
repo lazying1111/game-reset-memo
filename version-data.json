@@ -2,10 +2,10 @@
   "genshin": {
     "version": "7.2",
     "title": "\"Hour of Ruin\" Version 7.2",
-    "endsAt": null,
-    "kind": null,
-    "source": "https://genshin.hoyoverse.com/en/news/detail/167187",
-    "checkedAt": "2026-12-13T21:59:11.149Z"
+    "endsAt": "2026-12-16T06:00:00+08:00",
+    "kind": "maintenance",
+    "source": "https://genshin.hoyoverse.com/en/news/detail/168312",
+    "checkedAt": "2026-12-14T14:35:47.213Z"
   },
   "star-rail": {
     "version": "4.7",
@@ -13,7 +13,7 @@
     "endsAt": "2026-12-23T06:00:00+08:00",
     "kind": "official-end",
     "source": "https://hsr.hoyoverse.com/en-us/news/167246",
-    "checkedAt": "2026-12-13T21:59:11.149Z"
+    "checkedAt": "2026-12-14T14:35:47.213Z"
   },
   "zenless": {
     "version": "3.4",
@@ -21,6 +21,6 @@
     "endsAt": "2027-01-13T06:00:00+08:00",
     "kind": "official-end",
     "source": "https://zenless.hoyoverse.com/en-us/news/167559",
-    "checkedAt": "2026-12-13T21:59:11.149Z"
+    "checkedAt": "2026-12-14T14:35:47.213Z"
   }
 }
