@@ -5,15 +5,15 @@
     "endsAt": null,
     "kind": null,
     "source": "https://genshin.hoyoverse.com/en/news/detail/168359",
-    "checkedAt": "2026-12-22T14:25:43.351Z"
+    "checkedAt": "2026-12-22T23:22:34.819Z"
   },
   "star-rail": {
-    "version": "4.7",
-    "title": "Version 4.7 \"Now, Lay Laughter to All Stars\"",
-    "endsAt": "2026-12-23T06:00:00+08:00",
+    "version": "4.8",
+    "title": "Version 4.8 \"Traveler from the Film Reel\"",
+    "endsAt": "2027-02-01T06:00:00+08:00",
     "kind": "official-end",
-    "source": "https://hsr.hoyoverse.com/en-us/news/167246",
-    "checkedAt": "2026-12-22T14:25:43.351Z"
+    "source": "https://hsr.hoyoverse.com/en-us/news/168353",
+    "checkedAt": "2026-12-22T23:22:34.819Z"
   },
   "zenless": {
     "version": "3.4",
@@ -21,6 +21,6 @@
     "endsAt": "2027-01-13T06:00:00+08:00",
     "kind": "official-end",
     "source": "https://zenless.hoyoverse.com/en-us/news/167559",
-    "checkedAt": "2026-12-22T14:25:43.351Z"
+    "checkedAt": "2026-12-22T23:22:34.819Z"
   }
 }
